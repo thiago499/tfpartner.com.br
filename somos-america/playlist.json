@@ -1,6 +1,6 @@
 {
   "titulo": "Somos América — Rafain",
-  "atualizado": "2026-11-22",
+  "atualizado": "2026-11-29",
   "esquetes": [
     {
       "id": "01",
@@ -36,8 +36,9 @@
     {
       "id": "mexico",
       "titulo": "México",
-      "url": "",
-      "status": "Aguardando vídeo"
+      "url": "https://drive.usercontent.google.com/download?id=1Cezq5KX66a-dOeMg4OvZ-7s2ZjxjeRyc&export=download&confirm=t",
+      "status": "Disponível",
+      "driveId": "1Cezq5KX66a-dOeMg4OvZ-7s2ZjxjeRyc"
     }
   ]
 }
