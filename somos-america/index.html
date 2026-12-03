@@ -28,7 +28,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 <section class="player">
 <video id="video" controls playsinline preload="metadata" aria-label="Reprodutor das esquetes"></video>
 <iframe id="drive" title="Reprodutor do Google Drive" allow="fullscreen" allowfullscreen hidden></iframe>
-<div class="info"><small id="chapter">SELECIONE UMA ESQUETE</small><h2 id="title">Player de produção</h2><p id="notice" role="status">Carregando playlist…</p>
+<div class="info"><h2 id="title">Player de produção</h2><p id="notice" role="status">Carregando playlist…</p>
 <p><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
 <div class="controls"><button id="prev">← Anterior</button><button id="next" class="primary">Próxima esquete →</button><button id="reload">Atualizar lista</button></div></div>
 </section>
@@ -50,7 +50,7 @@ const list=$('chapters');list.replaceChildren();
 chapters.forEach((c,i)=>{
 const li=document.createElement('li'),b=document.createElement('button'),left=document.createElement('span'),nm=document.createElement('span'),st=document.createElement('span'),flag=document.createElement('span');
 b.type='button';b.className=current===i?'active':'';b.setAttribute('aria-current',current===i?'true':'false');
-nm.className='name';nm.textContent=(['cuba','cuba-2'].includes(c.id)||!c.id?'':c.id+' · ')+c.titulo;
+nm.className='name';nm.textContent=c.titulo;
 st.className='status';st.textContent=c.status||(playable(c)?'Disponível':'Aguardando vídeo');
 flag.className='badge';flag.textContent=playable(c)?'▶':'Pendente';left.append(nm,st);b.append(left,flag);
 b.onclick=()=>select(i,true);li.append(b);list.append(li);
@@ -61,7 +61,7 @@ $('next').disabled=nextIndex(current,1)<0;
 function select(i,autoplay=false){
 if(i<0||i>=chapters.length)return;
 
-current=i;const c=chapters[i];$('chapter').textContent='ESQUETE '+(['cuba','cuba-2'].includes(c.id)?'06':c.id||i+1);$('title').textContent=c.titulo;
+current=i;const c=chapters[i];$('title').textContent=c.titulo;
 const useDrive=hasDrive(c) && !c.url;
 const source=useDrive?'https://drive.google.com/file/d/'+c.driveId+'/preview':playable(c)?c.url:'';
 if(source!==activeSource){
