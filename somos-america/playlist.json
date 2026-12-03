@@ -1,6 +1,6 @@
 {
   "titulo": "Somos América — Rafain",
-  "atualizado": "2026-11-29",
+  "atualizado": "2026-12-03",
   "esquetes": [
     {
       "id": "01",
@@ -29,9 +29,17 @@
     },
     {
       "id": "cuba",
-      "titulo": "Cuba",
+      "titulo": "Cuba 1",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Disponível",
+      "driveId": "17Zco_xgB-2DlNXoXLiCJ7zRISPYAGqHq"
+    },
+    {
+      "id": "cuba-2",
+      "titulo": "Cuba 2",
+      "url": "",
+      "status": "Disponível",
+      "driveId": "1dLndoVisqXEBvm41WeM3XDGWinkaWBnS"
     },
     {
       "id": "mexico",
