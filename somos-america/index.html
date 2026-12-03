@@ -9,7 +9,11 @@
 small,.muted{color:#a1afc4}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}
 main{max-width:1190px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px}
 .player,.playlist{background:#111a2c;border:1px solid #29354b;border-radius:15px;overflow:hidden}
-video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{align-self:start;position:sticky;top:18px}
+video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{align-self:start}
+.observations{padding:19px;border-top:1px solid #29354b}
+.observations p{margin:0 0 12px;color:#acb9ce;font-size:14px}
+.observations iframe{height:610px;aspect-ratio:auto;background:#fff;border-radius:9px}
+.observations a{display:inline-block;margin-top:10px;font-size:14px}
 .info{padding:19px}.info p{margin:8px 0 15px;color:#acb9ce}
 .controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
 button:hover,button:focus-visible{background:#304361;outline:2px solid transparent}button.primary{background:#e0b975;color:#16100a;border-color:#e0b975;font-weight:700}
@@ -31,6 +35,12 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 <div class="info"><h2 id="title">Player de produção</h2><p id="notice" role="status">Carregando playlist…</p>
 <p><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
 <div class="controls"><button id="prev">← Anterior</button><button id="next" class="primary">Próxima esquete →</button><button id="reload">Atualizar lista</button></div></div>
+<section class="observations" aria-labelledby="observations-title" id="observations" hidden>
+<h2 id="observations-title">Observações</h2>
+<p>Envie uma avaliação ou correção para esta esquete. O Google registra o e-mail da conta autorizada com a resposta.</p>
+<iframe id="observations-form" title="Enviar uma avaliação ou correção" loading="lazy"></iframe>
+<a id="observations-link" target="_blank" rel="noopener">Abrir formulário em outra aba</a>
+</section>
 </section>
 <aside class="playlist"><h2>Ir para o capítulo</h2><ol id="chapters"></ol><p class="muted" style="font-size:12px">Uma única tela de reprodução: selecione um capítulo para assistir aqui no mesmo player. Ao terminar, a reprodução continua automaticamente na próxima esquete disponível.</p></aside>
 </main>
@@ -42,6 +52,20 @@ let chapters=[],current=-1,activeSource='';
 const video=$('video');
 const drive=$('drive');
 const driveLink=$('drive-link');
+const observations=$('observations');
+const observationsForm=$('observations-form');
+const observationsLink=$('observations-link');
+const observationsUrl='https://docs.google.com/forms/d/e/1FAIpQLSc0e6rMiqrWfa43mHrW0FBwso2HcSP4oakWX_dbvOvlg0_jSQ/viewform';
+function showObservations(c){
+  observations.hidden=!playable(c);
+  if(observations.hidden)return;
+  const address=new URL(observationsUrl);
+  address.searchParams.set('usp','pp_url');
+  address.searchParams.set('entry.336544854',c.titulo);
+  observationsLink.href=address.href;
+  address.searchParams.set('embedded','true');
+  if(observationsForm.src!==address.href)observationsForm.src=address.href;
+}
 function hasDrive(c){return /^[\w-]{10,}$/.test(c?.driveId||'');}
 function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\.\.?\//.test(c.url||'') || /^\//.test(c.url||'')}
 function nextIndex(start,step){for(let i=start+step;i>=0&&i<chapters.length;i+=step)if(playable(chapters[i]))return i;return -1}
@@ -62,6 +86,7 @@ function select(i,autoplay=false){
 if(i<0||i>=chapters.length)return;
 
 current=i;const c=chapters[i];$('title').textContent=c.titulo;
+showObservations(c);
 const useDrive=hasDrive(c) && !c.url;
 const source=useDrive?'https://drive.google.com/file/d/'+c.driveId+'/preview':playable(c)?c.url:'';
 if(source!==activeSource){
