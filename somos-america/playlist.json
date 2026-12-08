@@ -1,6 +1,6 @@
 {
   "titulo": "Somos América — Rafain",
-  "atualizado": "2026-12-07",
+  "atualizado": "2026-12-08",
   "esquetes": [
     {
       "id": "01",
@@ -64,6 +64,102 @@
       "url": "https://drive.usercontent.google.com/download?id=1Cezq5KX66a-dOeMg4OvZ-7s2ZjxjeRyc&export=download&confirm=t",
       "status": "Disponível",
       "driveId": "1Cezq5KX66a-dOeMg4OvZ-7s2ZjxjeRyc"
+    },
+    {
+      "id": "amazonia",
+      "titulo": "Amazônia",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "parintins",
+      "titulo": "Parintins",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "carimbo",
+      "titulo": "Carimbó",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "cirio-de-nazare",
+      "titulo": "Círio de Nazaré",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "forro",
+      "titulo": "Forró",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "quadrilha",
+      "titulo": "Quadrilha",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "bahia",
+      "titulo": "Bahia",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "axe",
+      "titulo": "Axé",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "maracatu",
+      "titulo": "Maracatu",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "frevo",
+      "titulo": "Frevo",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "sertanejo",
+      "titulo": "Sertanejo",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "sertanejo-contemporaneo",
+      "titulo": "Sertanejo Contemporâneo",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "minas-gerais",
+      "titulo": "Minas Gerais",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "sao-paulo",
+      "titulo": "São Paulo",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "rio-de-janeiro",
+      "titulo": "Rio de Janeiro",
+      "url": "",
+      "status": "Aguardando vídeo"
+    },
+    {
+      "id": "foz-do-iguacu",
+      "titulo": "Foz do Iguaçu",
+      "url": "",
+      "status": "Aguardando vídeo"
     }
   ]
 }
