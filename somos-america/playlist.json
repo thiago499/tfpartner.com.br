@@ -1,6 +1,6 @@
 {
   "titulo": "Somos América — Rafain",
-  "atualizado": "2026-12-08",
+  "atualizado": "2026-12-09",
   "esquetes": [
     {
       "id": "01",
@@ -113,7 +113,8 @@
       "id": "bahia",
       "titulo": "Bahia",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Disponível",
+      "driveId": "1iowWtMil0mwA47seWnc3obftVqpgNZte"
     },
     {
       "id": "axe",
