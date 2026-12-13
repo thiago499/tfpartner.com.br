@@ -133,16 +133,17 @@
     },
     {
       "id": "sertanejo",
-      "titulo": "Sertanejo",
+      "titulo": "Sertanejo - parte 1",
       "url": "",
       "status": "Disponível",
       "driveId": "1FZ1H31DsEstEkDtY8S_FybSIXAyuIGKI"
     },
     {
       "id": "sertanejo-contemporaneo",
-      "titulo": "Sertanejo Contemporâneo",
+      "titulo": "Sertanejo - parte 2",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Disponível",
+      "driveId": "1VpNuk-bWVZHLAet7eIyF1eveotldALLh"
     },
     {
       "id": "minas-gerais",
