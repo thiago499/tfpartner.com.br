@@ -5,6 +5,8 @@
 <meta name="theme-color" content="#101827"><title>Nimbus Player | Somos América — Rafain</title>
 <link rel="stylesheet" href="./comments.css?v=20261214-1">
 <script src="./comments.js?v=20261214-1" defer></script>
+<link rel="stylesheet" href="./admin.css?v=20261214-1">
+<script src="./admin.js?v=20261214-1" defer></script>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f1f5f9;background:#0b1020;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}header{padding:22px max(20px,calc((100vw - 1150px)/2));border-bottom:1px solid #263248;display:flex;justify-content:space-between;align-items:center;gap:15px}
@@ -23,6 +25,7 @@ button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px
 .name{font-weight:650;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status{display:inline-block;width:12px;height:12px;min-width:12px;flex:0 0 12px;border-radius:50%;background:#a9b8d0}
 .adjustments{display:block;margin-top:3px;font-size:12px;color:#86efac}
+.adjustments[data-review="Não aprovado"]{color:#fca5a5}
 .status[data-status="Disponível"]{background:#86efac}
 .status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{background:#fca5a5}
 .status[data-status="Em produção"],.status[data-status="Em finalização"]{background:#facc15}
@@ -44,6 +47,51 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 <div class="info"><h2 id="title">Player de produção</h2><p id="notice" role="status">Carregando playlist…</p>
 <p><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
 <div class="controls"><button id="prev">← Anterior</button><button id="next" class="primary">Próxima esquete →</button><button id="reload">Atualizar lista</button></div></div>
+</section>
+<section id="chapter-admin" class="chapter-admin" aria-labelledby="admin-title" hidden data-chapter-id="" data-chapter-title="">
+  <div class="admin-heading">
+    <div><h2 id="admin-title">Status do capítulo</h2><p id="admin-chapter" class="admin-chapter"></p></div>
+    <button id="admin-reload" class="admin-reload" type="button">Recarregar</button>
+  </div>
+  <p id="admin-message" class="admin-message" role="status" aria-live="polite"></p>
+  <form id="admin-form" hidden>
+    <div id="admin-fields" class="admin-fields">
+      <div class="admin-field">
+        <label for="admin-status">Etapa</label>
+        <select id="admin-status">
+          <option value="Aguardando materiais">Aguardando materiais</option>
+          <option value="Aguardando vídeo">Aguardando vídeo</option>
+          <option value="Em produção">Em produção</option>
+          <option value="Em finalização">Em finalização</option>
+          <option value="Disponível">Disponível</option>
+        </select>
+      </div>
+      <div id="admin-review-field" class="admin-field" hidden>
+        <label for="admin-review">Avaliação</label>
+        <select id="admin-review">
+          <option value="">Sem avaliação</option>
+          <option value="Aguardando ajustes">Aguardando ajustes</option>
+          <option value="Aprovado">Aprovado</option>
+          <option value="Não aprovado">Não aprovado</option>
+        </select>
+      </div>
+    </div>
+    <div class="admin-field admin-drive-field">
+      <label for="admin-drive-url">Link do vídeo no Google Drive <span class="admin-optional">(opcional)</span></label>
+      <input id="admin-drive-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/file/d/…/view" aria-describedby="admin-drive-help admin-new-video">
+      <p id="admin-drive-help" class="admin-help">Deixe vazio para manter o vídeo atual.</p>
+      <p id="admin-new-video" class="admin-new-video" hidden>O novo vídeo será marcado como Disponível. Você pode escolher uma avaliação antes de salvar.</p>
+      <a id="admin-current-video" class="admin-current-video" target="_blank" rel="noopener" hidden>Ver vídeo atual no Drive</a>
+    </div>
+    <div id="admin-conflict" class="admin-conflict" hidden>
+      <p id="admin-conflict-text"></p>
+      <button id="admin-use-current" type="button">Usar valores atuais</button>
+    </div>
+    <div class="admin-bottom">
+      <span id="admin-draft-state" class="admin-draft-state"></span>
+      <button id="admin-save" class="primary" type="submit">Salvar status</button>
+    </div>
+  </form>
 </section>
 <section id="comments" class="comments-card" aria-labelledby="comments-title" tabindex="-1" data-chapter-id="" data-chapter-title="">
   <div class="comments-heading">
@@ -78,12 +126,89 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 'use strict';
 const $=id=>document.getElementById(id);
 let chapters=[],current=-1,activeSource='',commentCounts=null,playlistRequest=0,playlistController=null;
+let baselineChapters=[],catalogVersion=-1,pendingCatalog=null;
+const catalogStatuses=new Set(['Disponível','Em produção','Em finalização','Aguardando vídeo','Aguardando materiais']);
+const catalogReviews=new Set(['','Aguardando ajustes','Aprovado','Não aprovado']);
 const video=$('video');
 const drive=$('drive');
 const driveLink=$('drive-link');
 function hasDrive(c){return /^[\w-]{10,}$/.test(c?.driveId||'');}
 function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\.\.?\//.test(c.url||'') || /^\//.test(c.url||'')}
 function nextIndex(start,step){for(let i=start+step;i>=0&&i<chapters.length;i+=step)if(playable(chapters[i]))return i;return -1}
+function validateCatalog(catalog){
+  if(!catalog||catalog.schemaVersion!==1||!Number.isSafeInteger(catalog.version)||catalog.version<0
+    ||!Array.isArray(catalog.esquetes)||catalog.esquetes.length!==25||baselineChapters.length!==25)throw Error('Catálogo inválido');
+  const entries=catalog.esquetes.map((entry,index)=>{
+    const base=baselineChapters[index];
+    if(!entry||entry.id!==base.id||entry.titulo!==base.titulo||!catalogStatuses.has(entry.status)
+      ||typeof entry.url!=='string'||(entry.url!==''&&entry.url!==base.url))throw Error('Capítulo inválido');
+    const review=entry.statusSecundario??'';
+    if(!catalogReviews.has(review)||(entry.status!=='Disponível'&&review))throw Error('Avaliação inválida');
+    if(entry.driveId!==undefined&&(typeof entry.driveId!=='string'||!/^[\w-]{10,200}$/.test(entry.driveId)))throw Error('Vídeo inválido');
+    if(base.driveId&&!entry.driveId)throw Error('Vídeo ausente');
+    const normalized={id:base.id,titulo:base.titulo,url:entry.url,status:entry.status};
+    if(entry.driveId)normalized.driveId=entry.driveId;
+    if(review)normalized.statusSecundario=review;
+    if(normalized.status==='Disponível'&&!playable(normalized))throw Error('Vídeo indisponível');
+    return normalized;
+  });
+  return {...catalog,esquetes:entries};
+}
+function applyCatalog(catalog){
+  if(!baselineChapters.length){
+    if(catalog&&Number.isSafeInteger(catalog.version)&&(!pendingCatalog||catalog.version>=pendingCatalog.version))pendingCatalog=catalog;
+    return false;
+  }
+  const valid=validateCatalog(catalog);
+  if(valid.version<catalogVersion)return false;
+  const selectedId=chapters[current]?.id;
+  if(valid.version===catalogVersion&&JSON.stringify(valid.esquetes)===JSON.stringify(chapters))return true;
+  chapters=valid.esquetes;catalogVersion=valid.version;
+  let index=chapters.findIndex(chapter=>chapter.id===selectedId);
+  if(index<0)index=chapters.findIndex(chapter=>chapter.id===new URLSearchParams(location.search).get('esquete'));
+  if(index<0)index=chapters.findIndex(playable);
+  select(Math.max(0,index),false);
+  return true;
+}
+window.addEventListener('nimbus:catalog-updated',event=>{
+  try{applyCatalog(event.detail?.catalog);}catch(_){/* Keep the last validated catalog. */}
+});
+async function readPublicCatalog(signal){
+  try{
+    const configuration=await fetch('./catalog-config.json?ts='+Date.now(),{cache:'no-store',credentials:'omit',signal});
+    if(!configuration.ok)return null;
+    const config=await configuration.json();
+    if(!config||config.bucket!=='nimbus-catalog'||typeof config.supabaseUrl!=='string'||typeof config.anonKey!=='string')return null;
+    const origin=new URL(config.supabaseUrl);
+    if(origin.protocol!=='https:'||origin.username||origin.password||origin.search||origin.hash
+      ||(origin.pathname!=='/'&&origin.pathname!==''))return null;
+    const headers={apikey:config.anonKey,'Content-Type':'application/json'};
+    if(config.anonKey.startsWith('sb_publishable_')){
+      // Publishable keys use apikey only.
+    }else if(/^[\w-]+\.[\w-]+\.[\w-]+$/.test(config.anonKey)){
+      headers.Authorization='Bearer '+config.anonKey;
+    }else return null;
+    const listing=await fetch(origin.origin+'/storage/v1/object/list/nimbus-catalog',{
+      method:'POST',headers,credentials:'omit',cache:'no-store',signal,
+      body:JSON.stringify({prefix:'catalog',limit:1,sortBy:{column:'name',order:'desc'}})
+    });
+    if(!listing.ok)return null;
+    const files=await listing.json();
+    const name=Array.isArray(files)?files[0]?.name:'';
+    if(typeof name!=='string'||!/^\d{8}\.json$/.test(name)||typeof files[0]?.id!=='string'
+      ||!files[0].id||Number(name.slice(0,8))<1)return null;
+    const snapshot=await fetch(origin.origin+'/storage/v1/object/public/nimbus-catalog/catalog/'+name,{
+      credentials:'omit',cache:'no-store',signal,headers:{Accept:'application/json'}
+    });
+    if(!snapshot.ok)return null;
+    const catalog=await snapshot.json();
+    if(catalog.version!==Number(name.slice(0,8)))return null;
+    return validateCatalog(catalog);
+  }catch(error){
+    if(error.name==='AbortError')throw error;
+    return null;
+  }
+}
 function updateCommentIndicators(){
   document.querySelectorAll('.comment-indicator').forEach(indicator=>{
     const value=commentCounts?.[indicator.dataset.chapterId];
@@ -117,7 +242,7 @@ path.setAttribute('d','M3 1.5h10A1.5 1.5 0 0 1 14.5 3v5A1.5 1.5 0 0 1 13 9.5H6l-
 path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.3');path.setAttribute('stroke-linejoin','round');icon.append(path);
 counter.className='comment-count';counter.hidden=true;counter.setAttribute('aria-hidden','true');indicator.append(icon,counter);
 heading.append(nm,st,indicator);left.append(heading);
-if(c.statusSecundario){const detail=document.createElement('span');detail.className='adjustments';detail.textContent=c.statusSecundario;left.append(detail);}
+if(c.statusSecundario){const detail=document.createElement('span');detail.className='adjustments';detail.dataset.review=c.statusSecundario;detail.textContent=c.statusSecundario;left.append(detail);}
 b.append(left);
 if(playable(c)){const flag=document.createElement('span');flag.className='badge';flag.textContent='▶';flag.setAttribute('aria-hidden','true');b.append(flag);}
 b.onclick=()=>select(i,true);li.append(b);list.append(li);
@@ -157,6 +282,7 @@ const u=new URL(location.href);u.searchParams.set('esquete',c.id||String(i+1));h
 render();
 const card=$('comments');
 card.dataset.chapterId=c.id;card.dataset.chapterTitle=c.titulo;
+const admin=$('chapter-admin');admin.dataset.chapterId=c.id;admin.dataset.chapterTitle=c.titulo;
 window.dispatchEvent(new CustomEvent('nimbus:chapter-selected',{detail:{chapterId:c.id,title:c.titulo}}));
 }
 video.addEventListener('ended',()=>{const i=nextIndex(current,1);if(i>=0)select(i,true);else $('notice').textContent='Fim da sequência disponível.'});
@@ -180,16 +306,24 @@ $('reload').onclick=()=>load(true);
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('notice').textContent='Link copiado.';}else $('notice').textContent='Copie o endereço desta página para compartilhar.'}catch(e){if(e.name!=='AbortError')$('notice').textContent='Copie o endereço desta página para compartilhar.';}};
 async function load(refresh=false){
 const request=++playlistRequest;playlistController?.abort();playlistController=new AbortController();
-try{const res=await fetch('./playlist.json?ts='+Date.now(),{cache:'no-store',signal:playlistController.signal});if(!res.ok)throw Error('HTTP '+res.status);
-const data=await res.json();if(!Array.isArray(data.esquetes))throw Error('Playlist inválida');
+const signal=playlistController.signal;
+try{const res=await fetch('./playlist.json?ts='+Date.now(),{cache:'no-store',credentials:'omit',signal});if(!res.ok)throw Error('HTTP '+res.status);
+const data=await res.json();if(!Array.isArray(data.esquetes)||data.esquetes.length!==25
+  ||new Set(data.esquetes.map(chapter=>chapter.id)).size!==25)throw Error('Playlist inválida');
 if(request!==playlistRequest)return;
-const old=chapters[current]?.id;chapters=data.esquetes;
+baselineChapters=data.esquetes.map(chapter=>({...chapter}));
+const old=chapters[current]?.id;
+if(!chapters.length||catalogVersion<=0){chapters=baselineChapters.map(chapter=>({...chapter}));catalogVersion=0;}
 const requested=new URLSearchParams(location.search).get('esquete');
 let idx=chapters.findIndex(c=>c.id===(refresh?old:requested));
 if(idx<0)idx=chapters.findIndex(playable);if(idx<0)idx=0;
 if(!chapters.length){$('notice').textContent='Nenhuma esquete cadastrada.';render();return}
 select(idx,false);
-if(refresh)$('notice').textContent='Lista atualizada. '+$('notice').textContent;
+if(pendingCatalog){const queued=pendingCatalog;pendingCatalog=null;try{applyCatalog(queued);}catch(_){}}
+const remote=await readPublicCatalog(signal);
+if(request!==playlistRequest)return;
+const updated=remote?applyCatalog(remote):false;
+if(refresh)$('notice').textContent=(updated?'Lista atualizada. ':'Lista carregada. ')+$('notice').textContent;
 }catch(e){if(e.name!=='AbortError'&&request===playlistRequest)$('notice').textContent='Não foi possível carregar a playlist: '+e.message}}
 load();
 </script></body></html>
