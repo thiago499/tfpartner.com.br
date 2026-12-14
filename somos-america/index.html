@@ -3,34 +3,41 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827"><title>Nimbus Player | Somos América — Rafain</title>
+<link rel="stylesheet" href="./comments.css?v=20261214-1">
+<script src="./comments.js?v=20261214-1" defer></script>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f1f5f9;background:#0b1020;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}header{padding:22px max(20px,calc((100vw - 1150px)/2));border-bottom:1px solid #263248;display:flex;justify-content:space-between;align-items:center;gap:15px}
 small,.muted{color:#a1afc4}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}
 main{max-width:1190px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);grid-template-areas:"playlist player";gap:24px}
+.player-column{grid-area:player;display:grid;gap:20px;align-self:start;min-width:0}
 .player,.playlist{background:#111a2c;border:1px solid #29354b;border-radius:15px;overflow:hidden}
-video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{grid-area:player;align-self:start;position:sticky;top:18px}
+video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{min-width:0}
 .info{padding:19px}.info p{margin:8px 0 15px;color:#acb9ce}
 .controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
-button:hover,button:focus-visible{background:#304361;outline:2px solid transparent}button.primary{background:#e0b975;color:#16100a;border-color:#e0b975;font-weight:700}
+button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px solid #e0b975;outline-offset:3px}button:disabled{cursor:default;opacity:.55}button.primary{background:#e0b975;color:#16100a;border-color:#e0b975;font-weight:700}
 .playlist{grid-area:playlist;padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
-li button.active{border-color:#e0b975;background:#2c2b2a}
-.chapter-copy{flex:1;min-width:0}.chapter-heading{display:flex;align-items:baseline;gap:6px;min-width:0}
+#chapters li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
+#chapters li button.active{border-color:#e0b975;background:#2c2b2a}
+.chapter-copy{flex:1;min-width:0}.chapter-heading{display:flex;align-items:center;gap:7px;min-width:0}
 .name{font-weight:650;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.status{font-size:12px;color:#a9b8d0;flex:0 0 auto;white-space:nowrap}
+.status{display:inline-block;width:12px;height:12px;min-width:12px;flex:0 0 12px;border-radius:50%;background:#a9b8d0}
 .adjustments{display:block;margin-top:3px;font-size:12px;color:#86efac}
-.status[data-status="Disponível"]{color:#86efac}
-.status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{color:#fca5a5}
-.status[data-status="Em produção"],.status[data-status="Em finalização"]{color:#facc15}
+.status[data-status="Disponível"]{background:#86efac}
+.status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{background:#fca5a5}
+.status[data-status="Em produção"],.status[data-status="Em finalização"]{background:#facc15}
+.comment-indicator{position:relative;display:inline-flex;width:14px;height:12px;flex:0 0 14px;align-items:center;justify-content:center;color:#fff;margin-left:1px;margin-right:5px}
+.comment-indicator svg{display:block;width:14px;height:12px;overflow:visible}
+.comment-count{position:absolute;top:-6px;right:-6px;font-size:9px;font-weight:700;line-height:1;color:#f87171;background:transparent;pointer-events:none}
 .badge{flex:0 0 auto;font-size:11px;color:#c8d4e7;border:1px solid #50607a;border-radius:20px;padding:4px 8px}
 footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:12px}
 #notice{color:#f1ca8e}a{color:#f1ca8e}
-@media(max-width:780px){main{grid-template-columns:1fr;grid-template-areas:"player" "playlist";margin:18px auto}header{padding:20px}.player{position:static}}
+@media(max-width:780px){main{grid-template-columns:1fr;grid-template-areas:"player" "playlist";margin:18px auto}header{padding:20px}}
 </style></head>
 <body>
 <header><div><small>TF PARTNER • NIMBUS PLAYER</small><h1>Somos América <span class="muted">| Rafain</span></h1></div><button id="share">Compartilhar</button></header>
 <main>
+<div class="player-column">
 <section class="player">
 <video id="video" controls playsinline preload="metadata" aria-label="Reprodutor das esquetes"></video>
 <iframe id="drive" title="Reprodutor do Google Drive" allow="fullscreen" allowfullscreen hidden></iframe>
@@ -38,19 +45,62 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 <p><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
 <div class="controls"><button id="prev">← Anterior</button><button id="next" class="primary">Próxima esquete →</button><button id="reload">Atualizar lista</button></div></div>
 </section>
+<section id="comments" class="comments-card" aria-labelledby="comments-title" tabindex="-1" data-chapter-id="" data-chapter-title="">
+  <div class="comments-heading">
+    <div><h2 id="comments-title">Comentários</h2><p id="comments-chapter" class="comments-chapter">Selecione um capítulo.</p></div>
+    <button id="comments-refresh" class="comments-refresh" type="button">Atualizar</button>
+  </div>
+  <p id="comments-message" class="comments-message" role="status" aria-live="polite">Verificando acesso…</p>
+  <div id="comments-access" class="comments-access" hidden>
+    <p id="comments-access-message"></p>
+    <a id="comments-login" class="comments-login" target="_blank" rel="noopener">Entrar com meu e-mail</a>
+  </div>
+  <div id="comments-thread" hidden>
+    <div id="comments-list" class="comments-list" role="list" aria-label="Comentários deste capítulo"></div>
+    <p id="comments-empty" class="comments-empty" hidden>Nenhum comentário neste capítulo.</p>
+    <form id="comment-form" class="comment-composer">
+      <label for="comment-body">Adicionar comentário</label>
+      <p id="comments-user" class="comments-user"></p>
+      <textarea id="comment-body" rows="4" placeholder="Escreva seu comentário sobre este capítulo…" aria-describedby="comment-draft-note" required></textarea>
+      <div class="comment-compose-bottom">
+        <p id="comment-draft-note" class="comment-draft-note">O rascunho permanece nesta aba ao trocar de capítulo.</p>
+        <button id="comment-publish" class="primary" type="submit">Publicar comentário</button>
+      </div>
+      <p id="comment-form-message" class="comment-error" role="alert" hidden></p>
+    </form>
+  </div>
+</section>
+</div>
 <aside class="playlist"><h2>Ir para o capítulo</h2><ol id="chapters"></ol><p class="muted" style="font-size:12px">Uma única tela de reprodução: selecione um capítulo para assistir aqui no mesmo player. Ao terminar, a reprodução continua automaticamente na próxima esquete disponível.</p></aside>
 </main>
 <footer>Uso interno da produção. Não publique nem compartilhe este link fora da equipe autorizada.</footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let chapters=[],current=-1,activeSource='';
+let chapters=[],current=-1,activeSource='',commentCounts=null,playlistRequest=0,playlistController=null;
 const video=$('video');
 const drive=$('drive');
 const driveLink=$('drive-link');
 function hasDrive(c){return /^[\w-]{10,}$/.test(c?.driveId||'');}
 function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\.\.?\//.test(c.url||'') || /^\//.test(c.url||'')}
 function nextIndex(start,step){for(let i=start+step;i>=0&&i<chapters.length;i+=step)if(playable(chapters[i]))return i;return -1}
+function updateCommentIndicators(){
+  document.querySelectorAll('.comment-indicator').forEach(indicator=>{
+    const value=commentCounts?.[indicator.dataset.chapterId];
+    const known=Number.isSafeInteger(value)&&value>=0;
+    indicator.hidden=!known||value===0;
+    const label=known?'Comentários: '+value:'Comentários';
+    indicator.title=label;indicator.setAttribute('aria-label',label);
+    const counter=indicator.querySelector('.comment-count');
+    counter.hidden=!known||value===0;
+    counter.textContent=known&&value>0?String(value):'';
+  });
+}
+window.addEventListener('nimbus:comments-counts',event=>{
+  const detail=event.detail;
+  commentCounts=detail?.authenticated&&detail.counts&&typeof detail.counts==='object'?detail.counts:null;
+  updateCommentIndicators();
+});
 function render(){
 const list=$('chapters');list.replaceChildren();
 chapters.forEach((c,i)=>{
@@ -58,14 +108,21 @@ const li=document.createElement('li'),b=document.createElement('button'),left=do
 b.type='button';b.className=current===i?'active':'';b.setAttribute('aria-current',current===i?'true':'false');b.title=c.titulo;
 left.className='chapter-copy';heading.className='chapter-heading';
 nm.className='name';nm.textContent=c.titulo;
-st.className='status';st.textContent=c.status||(playable(c)?'Disponível':'Aguardando vídeo');
-st.dataset.status=st.textContent;
-heading.append(nm,st);left.append(heading);
+const status=c.status||(playable(c)?'Disponível':'Aguardando vídeo');
+st.className='status';st.dataset.status=status;st.title=status;st.setAttribute('role','img');st.setAttribute('aria-label','Status: '+status);
+const indicator=document.createElement('span'),icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path'),counter=document.createElement('span');
+indicator.className='comment-indicator';indicator.dataset.chapterId=c.id;indicator.setAttribute('role','img');
+icon.setAttribute('viewBox','0 0 16 14');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+path.setAttribute('d','M3 1.5h10A1.5 1.5 0 0 1 14.5 3v5A1.5 1.5 0 0 1 13 9.5H6l-3.5 3v-3A1.5 1.5 0 0 1 1 8V3A1.5 1.5 0 0 1 3 1.5Z');
+path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.3');path.setAttribute('stroke-linejoin','round');icon.append(path);
+counter.className='comment-count';counter.hidden=true;counter.setAttribute('aria-hidden','true');indicator.append(icon,counter);
+heading.append(nm,st,indicator);left.append(heading);
 if(c.statusSecundario){const detail=document.createElement('span');detail.className='adjustments';detail.textContent=c.statusSecundario;left.append(detail);}
 b.append(left);
 if(playable(c)){const flag=document.createElement('span');flag.className='badge';flag.textContent='▶';flag.setAttribute('aria-hidden','true');b.append(flag);}
 b.onclick=()=>select(i,true);li.append(b);list.append(li);
 });
+updateCommentIndicators();
 $('prev').disabled=nextIndex(current,-1)<0;
 $('next').disabled=nextIndex(current,1)<0;
 }
@@ -98,6 +155,9 @@ if(autoplay && video.hasAttribute('src')){
 }
 const u=new URL(location.href);u.searchParams.set('esquete',c.id||String(i+1));history.replaceState(null,'',u);
 render();
+const card=$('comments');
+card.dataset.chapterId=c.id;card.dataset.chapterTitle=c.titulo;
+window.dispatchEvent(new CustomEvent('nimbus:chapter-selected',{detail:{chapterId:c.id,title:c.titulo}}));
 }
 video.addEventListener('ended',()=>{const i=nextIndex(current,1);if(i>=0)select(i,true);else $('notice').textContent='Fim da sequência disponível.'});
 video.addEventListener('error',()=>{
@@ -119,8 +179,10 @@ $('prev').onclick=()=>select(nextIndex(current,-1),true);
 $('reload').onclick=()=>load(true);
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('notice').textContent='Link copiado.';}else $('notice').textContent='Copie o endereço desta página para compartilhar.'}catch(e){if(e.name!=='AbortError')$('notice').textContent='Copie o endereço desta página para compartilhar.';}};
 async function load(refresh=false){
-try{const res=await fetch('./playlist.json?ts='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);
+const request=++playlistRequest;playlistController?.abort();playlistController=new AbortController();
+try{const res=await fetch('./playlist.json?ts='+Date.now(),{cache:'no-store',signal:playlistController.signal});if(!res.ok)throw Error('HTTP '+res.status);
 const data=await res.json();if(!Array.isArray(data.esquetes))throw Error('Playlist inválida');
+if(request!==playlistRequest)return;
 const old=chapters[current]?.id;chapters=data.esquetes;
 const requested=new URLSearchParams(location.search).get('esquete');
 let idx=chapters.findIndex(c=>c.id===(refresh?old:requested));
@@ -128,6 +190,6 @@ if(idx<0)idx=chapters.findIndex(playable);if(idx<0)idx=0;
 if(!chapters.length){$('notice').textContent='Nenhuma esquete cadastrada.';render();return}
 select(idx,false);
 if(refresh)$('notice').textContent='Lista atualizada. '+$('notice').textContent;
-}catch(e){$('notice').textContent='Não foi possível carregar a playlist: '+e.message}}
+}catch(e){if(e.name!=='AbortError'&&request===playlistRequest)$('notice').textContent='Não foi possível carregar a playlist: '+e.message}}
 load();
 </script></body></html>
