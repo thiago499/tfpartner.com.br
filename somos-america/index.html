@@ -16,11 +16,14 @@ button:hover,button:focus-visible{background:#304361;outline:2px solid transpare
 .playlist{grid-area:playlist;padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
 li button.active{border-color:#e0b975;background:#2c2b2a}
-.name{font-weight:650}.status{font-size:12px;color:#a9b8d0;display:block;margin-top:3px}
+.chapter-copy{flex:1;min-width:0}.chapter-heading{display:flex;align-items:baseline;gap:6px;min-width:0}
+.name{font-weight:650;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{font-size:12px;color:#a9b8d0;flex:0 0 auto;white-space:nowrap}
+.adjustments{display:block;margin-top:3px;font-size:12px;color:#86efac}
 .status[data-status="Disponível"]{color:#86efac}
 .status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{color:#fca5a5}
 .status[data-status="Em produção"],.status[data-status="Em finalização"]{color:#facc15}
-.badge{font-size:11px;color:#c8d4e7;border:1px solid #50607a;border-radius:20px;padding:4px 8px}
+.badge{flex:0 0 auto;font-size:11px;color:#c8d4e7;border:1px solid #50607a;border-radius:20px;padding:4px 8px}
 footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:12px}
 #notice{color:#f1ca8e}a{color:#f1ca8e}
 @media(max-width:780px){main{grid-template-columns:1fr;grid-template-areas:"player" "playlist";margin:18px auto}header{padding:20px}.player{position:static}}
@@ -51,12 +54,16 @@ function nextIndex(start,step){for(let i=start+step;i>=0&&i<chapters.length;i+=s
 function render(){
 const list=$('chapters');list.replaceChildren();
 chapters.forEach((c,i)=>{
-const li=document.createElement('li'),b=document.createElement('button'),left=document.createElement('span'),nm=document.createElement('span'),st=document.createElement('span'),flag=document.createElement('span');
-b.type='button';b.className=current===i?'active':'';b.setAttribute('aria-current',current===i?'true':'false');
+const li=document.createElement('li'),b=document.createElement('button'),left=document.createElement('span'),heading=document.createElement('span'),nm=document.createElement('span'),st=document.createElement('span');
+b.type='button';b.className=current===i?'active':'';b.setAttribute('aria-current',current===i?'true':'false');b.title=c.titulo;
+left.className='chapter-copy';heading.className='chapter-heading';
 nm.className='name';nm.textContent=c.titulo;
 st.className='status';st.textContent=c.status||(playable(c)?'Disponível':'Aguardando vídeo');
 st.dataset.status=st.textContent;
-flag.className='badge';flag.textContent=playable(c)?'▶':'Pendente';left.append(nm,st);b.append(left,flag);
+heading.append(nm,st);left.append(heading);
+if(c.statusSecundario){const detail=document.createElement('span');detail.className='adjustments';detail.textContent=c.statusSecundario;left.append(detail);}
+b.append(left);
+if(playable(c)){const flag=document.createElement('span');flag.className='badge';flag.textContent='▶';flag.setAttribute('aria-hidden','true');b.append(flag);}
 b.onclick=()=>select(i,true);li.append(b);list.append(li);
 });
 $('prev').disabled=nextIndex(current,-1)<0;
