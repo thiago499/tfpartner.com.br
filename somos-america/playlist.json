@@ -83,7 +83,7 @@
       "id": "parintins",
       "titulo": "Parintins",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Em finalização"
     },
     {
       "id": "carimbo",
@@ -151,25 +151,25 @@
       "id": "minas-gerais",
       "titulo": "Minas Gerais",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Aguardando materiais"
     },
     {
       "id": "sao-paulo",
       "titulo": "São Paulo",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Em produção"
     },
     {
       "id": "rio-de-janeiro",
       "titulo": "Rio de Janeiro",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Em produção"
     },
     {
       "id": "foz-do-iguacu",
       "titulo": "Foz do Iguaçu",
       "url": "",
-      "status": "Aguardando vídeo"
+      "status": "Em produção"
     }
   ]
 }

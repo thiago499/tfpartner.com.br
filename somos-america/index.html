@@ -7,22 +7,23 @@
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f1f5f9;background:#0b1020;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}header{padding:22px max(20px,calc((100vw - 1150px)/2));border-bottom:1px solid #263248;display:flex;justify-content:space-between;align-items:center;gap:15px}
 small,.muted{color:#a1afc4}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}
-main{max-width:1190px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px}
+main{max-width:1190px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);grid-template-areas:"playlist player";gap:24px}
 .player,.playlist{background:#111a2c;border:1px solid #29354b;border-radius:15px;overflow:hidden}
-video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{align-self:start;position:sticky;top:18px}
+video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{grid-area:player;align-self:start;position:sticky;top:18px}
 .info{padding:19px}.info p{margin:8px 0 15px;color:#acb9ce}
 .controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
 button:hover,button:focus-visible{background:#304361;outline:2px solid transparent}button.primary{background:#e0b975;color:#16100a;border-color:#e0b975;font-weight:700}
-.playlist{padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.playlist{grid-area:playlist;padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
 li button.active{border-color:#e0b975;background:#2c2b2a}
 .name{font-weight:650}.status{font-size:12px;color:#a9b8d0;display:block;margin-top:3px}
 .status[data-status="Disponível"]{color:#86efac}
-.status[data-status="Aguardando vídeo"]{color:#fca5a5}
+.status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{color:#fca5a5}
+.status[data-status="Em produção"],.status[data-status="Em finalização"]{color:#facc15}
 .badge{font-size:11px;color:#c8d4e7;border:1px solid #50607a;border-radius:20px;padding:4px 8px}
 footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:12px}
 #notice{color:#f1ca8e}a{color:#f1ca8e}
-@media(max-width:780px){main{grid-template-columns:1fr;margin:18px auto}header{padding:20px}.player{position:static}}
+@media(max-width:780px){main{grid-template-columns:1fr;grid-template-areas:"player" "playlist";margin:18px auto}header{padding:20px}.player{position:static}}
 </style></head>
 <body>
 <header><div><small>TF PARTNER • NIMBUS PLAYER</small><h1>Somos América <span class="muted">| Rafain</span></h1></div><button id="share">Compartilhar</button></header>
