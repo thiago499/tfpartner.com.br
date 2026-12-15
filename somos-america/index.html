@@ -242,7 +242,6 @@ path.setAttribute('d','M3 1.5h10A1.5 1.5 0 0 1 14.5 3v5A1.5 1.5 0 0 1 13 9.5H6l-
 path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.3');path.setAttribute('stroke-linejoin','round');icon.append(path);
 counter.className='comment-count';counter.hidden=true;counter.setAttribute('aria-hidden','true');indicator.append(icon,counter);
 heading.append(nm,st,indicator);left.append(heading);
-if(c.statusSecundario){const detail=document.createElement('span');detail.className='adjustments';detail.dataset.review=c.statusSecundario;detail.textContent=c.statusSecundario;left.append(detail);}
 b.append(left);
 if(playable(c)){const flag=document.createElement('span');flag.className='badge';flag.textContent='▶';flag.setAttribute('aria-hidden','true');b.append(flag);}
 b.onclick=()=>select(i,true);li.append(b);list.append(li);
