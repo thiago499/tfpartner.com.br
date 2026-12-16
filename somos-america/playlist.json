@@ -1,6 +1,6 @@
 {
   "titulo": "Somos América — Rafain",
-  "atualizado": "2026-12-09",
+  "atualizado": "2026-12-16",
   "esquetes": [
     {
       "id": "01",
@@ -175,13 +175,15 @@
       "id": "sao-paulo",
       "titulo": "São Paulo",
       "url": "",
-      "status": "Em produção"
+      "status": "Disponível",
+      "driveId": "1jYrTMuqKWJ3lYWB88mxg5xs82VF6s5Qy"
     },
     {
       "id": "rio-de-janeiro",
       "titulo": "Rio de Janeiro",
       "url": "",
-      "status": "Em produção"
+      "status": "Disponível",
+      "driveId": "1cTf7hTl5Pqc0SJba4L17OpKd0HuI9zz-"
     },
     {
       "id": "foz-do-iguacu",
