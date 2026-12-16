@@ -21,6 +21,7 @@ button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px
 .playlist{grid-area:playlist;padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 #chapters li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
 #chapters li button.active{border-color:#e0b975;background:#2c2b2a}
+#chapters li button.has-thumb{padding:9px 12px;gap:10px;min-height:76px}.chapter-thumb{display:block;width:54px;height:54px;flex:0 0 54px;object-fit:cover;object-position:center;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:#101827}.has-thumb .name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.has-thumb .chapter-heading{gap:6px}.has-thumb .badge{margin-left:auto}
 .chapter-copy{flex:1;min-width:0}.chapter-heading{display:flex;align-items:center;gap:7px;min-width:0}
 .name{font-weight:650;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status{display:inline-block;width:12px;height:12px;min-width:12px;flex:0 0 12px;border-radius:50%;background:#a9b8d0}
@@ -246,6 +247,8 @@ path.setAttribute('d','M3 1.5h10A1.5 1.5 0 0 1 14.5 3v5A1.5 1.5 0 0 1 13 9.5H6l-
 path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.3');path.setAttribute('stroke-linejoin','round');icon.append(path);
 counter.className='comment-count';counter.hidden=true;counter.setAttribute('aria-hidden','true');indicator.append(icon,counter);
 heading.append(nm,st,indicator);left.append(heading);
+const thumbSource=chapterCovers[c.id];
+if(thumbSource){const thumb=document.createElement('img');thumb.className='chapter-thumb';thumb.src=thumbSource;thumb.alt='';thumb.width=54;thumb.height=54;thumb.loading='lazy';thumb.decoding='async';b.classList.add('has-thumb');thumb.addEventListener('error',()=>{thumb.remove();b.classList.remove('has-thumb')},{once:true});b.append(thumb);}
 b.append(left);
 if(playable(c)){const flag=document.createElement('span');flag.className='badge';flag.textContent='▶';flag.setAttribute('aria-hidden','true');b.append(flag);}
 b.onclick=()=>select(i,true);li.append(b);list.append(li);
