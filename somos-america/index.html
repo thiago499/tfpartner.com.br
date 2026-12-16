@@ -34,7 +34,7 @@ button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px
 .comment-count{position:absolute;top:-6px;right:-6px;font-size:9px;font-weight:700;line-height:1;color:#f87171;background:transparent;pointer-events:none}
 .badge{flex:0 0 auto;font-size:11px;color:#c8d4e7;border:1px solid #50607a;border-radius:20px;padding:4px 8px}
 footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:12px}
-#notice{color:#f1ca8e}a{color:#f1ca8e}
+#notice{color:#f1ca8e}#notice:empty{display:none}a{color:#f1ca8e}
 @media(max-width:780px){main{grid-template-columns:1fr;grid-template-areas:"player" "playlist";margin:18px auto}header{padding:20px}}
 </style></head>
 <body>
@@ -47,7 +47,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 <iframe id="drive" title="Reprodutor do Google Drive" allow="fullscreen" allowfullscreen hidden></iframe>
 <div class="info"><h2 id="title">Player de produção</h2><p id="notice" role="status">Carregando playlist…</p>
 <p><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
-<div class="controls"><button id="prev">← Anterior</button><button id="next" class="primary">Próxima esquete →</button><button id="reload">Atualizar lista</button></div></div>
+<div class="controls"><button id="prev">← Anterior</button><button id="next">Próximo →</button></div></div>
 </section>
 <section id="chapter-admin" class="chapter-admin" aria-labelledby="admin-title" hidden data-chapter-id="" data-chapter-title="">
   <div class="admin-heading">
@@ -135,7 +135,7 @@ const drive=$('drive');
 const driveLink=$('drive-link');
 const coverPreview=$('cover-preview'),coverImage=$('cover-image');
 // Commercial covers are mapped independently of the live catalog by chapter ID.
-const chapterCovers=Object.freeze({'01':'./previews/rio-grande-do-sul.webp','02':'./previews/uruguai-argentina.webp'});
+const chapterCovers=Object.freeze({'01':'./previews/rio-grande-do-sul.webp','02':'./previews/uruguai-argentina.webp','03':'./previews/paraguai.webp'});
 function hasDrive(c){return /^[\w-]{10,}$/.test(c?.driveId||'');}
 function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\.\.?\//.test(c.url||'') || /^\//.test(c.url||'')}
 function nextIndex(start,step){for(let i=start+step;i>=0&&i<chapters.length;i+=step)if(playable(chapters[i]))return i;return -1}
@@ -270,12 +270,12 @@ function mountSource(c,source,useDrive){
   if(useDrive)drive.src=source;
   else if(source){video.src=source;video.load();}
   activeSource=source;
-  $('notice').textContent=source?(useDrive?'Clique em reproduzir no vídeo.':c.status||'Vídeo disponível.'):'Vídeo ainda não publicado para esta esquete.';
+  $('notice').textContent=source?'':'Vídeo ainda não publicado para esta esquete.';
 }
 function playNative(source){
   if(!video.hasAttribute('src'))return;
   video.play().catch(()=>{
-    if(activeSource===source&&video.hasAttribute('src'))$('notice').textContent='Clique em reproduzir para iniciar este vídeo.';
+    if(activeSource===source&&video.hasAttribute('src'))$('notice').textContent='';
   });
 }
 function openCover(){
@@ -311,8 +311,8 @@ if(changed){
     mountSource(c,source,useDrive);
   }
 }
-if(!coverPreview.hidden)$('notice').textContent='Clique na prévia para reproduzir.';
-else $('notice').textContent=source?(useDrive?'Clique em reproduzir no vídeo.':c.status||'Vídeo disponível.'):'Vídeo ainda não publicado para esta esquete.';
+if(!coverPreview.hidden)$('notice').textContent='';
+else $('notice').textContent=source?'':'Vídeo ainda não publicado para esta esquete.';
 if(autoplay&&coverPreview.hidden&&video.hasAttribute('src'))playNative(source);
 const u=new URL(location.href);u.searchParams.set('esquete',c.id||String(i+1));history.replaceState(null,'',u);
 render();
@@ -331,14 +331,13 @@ video.addEventListener('error',()=>{
     video.hidden=true;
     drive.hidden=false;
     drive.src='https://drive.google.com/file/d/'+c.driveId+'/preview';
-    $('notice').textContent='Reproduza no Google Drive. Para avançar, use Próxima esquete.';
+    $('notice').textContent='';
   }else{
     $('notice').textContent='Não foi possível abrir este vídeo. Verifique o endereço e as permissões do arquivo.';
   }
 });
 $('next').onclick=()=>select(nextIndex(current,1),true);
 $('prev').onclick=()=>select(nextIndex(current,-1),true);
-$('reload').onclick=()=>load(true);
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('notice').textContent='Link copiado.';}else $('notice').textContent='Copie o endereço desta página para compartilhar.'}catch(e){if(e.name!=='AbortError')$('notice').textContent='Copie o endereço desta página para compartilhar.';}};
 async function load(refresh=false){
 const request=++playlistRequest;playlistController?.abort();playlistController=new AbortController();
