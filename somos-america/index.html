@@ -16,7 +16,7 @@ main{max-width:1190px;margin:30px auto;padding:0 20px;display:grid;grid-template
 .player,.playlist{background:#111a2c;border:1px solid #29354b;border-radius:15px;overflow:hidden}
 video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{min-width:0}
 .cover-preview{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:0;background:#030712;padding:0;overflow:hidden;cursor:pointer}.cover-preview:hover{background:#030712}.cover-preview img{display:block;width:100%;height:100%;object-fit:cover}.cover-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:70px;height:70px;border-radius:50%;color:white;background:rgba(3,7,18,.72);border:1px solid rgba(255,255,255,.6);font-size:25px;box-shadow:0 6px 25px rgba(0,0,0,.32);transition:background .15s,transform .15s}.cover-play::before{content:"";display:block;width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:21px solid #fff;margin-left:4px}.cover-preview:hover .cover-play{background:rgba(3,7,18,.9);transform:translate(-50%,-50%) scale(1.07)}@media(max-width:480px){.cover-play{width:54px;height:54px;font-size:20px}}.info{padding:19px}.info p{margin:8px 0 15px;color:#acb9ce}
-.controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
+.version-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 15px;font-size:12px;color:#fff}.version-links{display:flex;flex-wrap:wrap;gap:6px 14px;min-width:0}.version-links a{font-size:12px}.current-version{margin-left:auto;white-space:nowrap;color:#fff;font-weight:400}.controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
 button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px solid #e0b975;outline-offset:3px}button:disabled{cursor:default;opacity:.55}button.primary{background:#e0b975;color:#16100a;border-color:#e0b975;font-weight:700}
 .playlist{grid-area:playlist;padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 #chapters li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
@@ -47,7 +47,8 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 <video id="video" controls playsinline preload="metadata" aria-label="Reprodutor das esquetes"></video>
 <iframe id="drive" title="Reprodutor do Google Drive" allow="fullscreen" allowfullscreen hidden></iframe>
 <div class="info"><h2 id="title">Player de produção</h2><p id="notice" role="status">Carregando playlist…</p>
-<p><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
+<p id="drive-link-row"><a id="drive-link" target="_blank" rel="noopener" hidden>Abrir vídeo no Google Drive</a></p>
+<div id="version-row" class="version-row" hidden><div id="version-links" class="version-links" aria-label="Versões anteriores"></div><span id="current-version" class="current-version"></span></div>
 <div class="controls"><button id="prev">← Anterior</button><button id="next">Próximo →</button></div></div>
 </section>
 <section id="chapter-admin" class="chapter-admin" aria-labelledby="admin-title" hidden data-chapter-id="" data-chapter-title="">
@@ -128,7 +129,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 'use strict';
 const $=id=>document.getElementById(id);
 let chapters=[],current=-1,activeSource='',activeChapterId='',commentCounts=null,playlistRequest=0,playlistController=null;
-let baselineChapters=[],catalogVersion=-1,pendingCatalog=null;
+let baselineChapters=[],catalogChapters=[],catalogVersion=-1,pendingCatalog=null,versionManifest={};
 const catalogStatuses=new Set(['Disponível','Em produção','Em finalização','Aguardando vídeo','Aguardando materiais']);
 const catalogReviews=new Set(['','Aguardando ajustes','Aprovado','Não aprovado']);
 const video=$('video');
@@ -141,6 +142,52 @@ const chapterCovers=Object.freeze({'01':'./previews/rio-grande-do-sul.webp','02'
 const chapterThumbs=Object.freeze({...chapterCovers,...{"04":"./previews/hd-thumbs/04.webp","duerme-negrito":"./previews/hd-thumbs/duerme-negrito.webp","05":"./previews/hd-thumbs/05.webp","cuba":"./previews/hd-thumbs/cuba.webp","cuba-2":"./previews/hd-thumbs/cuba-2.webp","yolanda":"./previews/hd-thumbs/yolanda.webp","mexico":"./previews/hd-thumbs/mexico.webp","amazonia":"./previews/hd-thumbs/amazonia.webp","carimbo":"./previews/hd-thumbs/carimbo.webp","cirio-de-nazare":"./previews/hd-thumbs/cirio-de-nazare.webp","quadrilha":"./previews/hd-thumbs/quadrilha.webp","bahia":"./previews/hd-thumbs/bahia.webp","maracatu":"./previews/hd-thumbs/maracatu.webp","frevo":"./previews/hd-thumbs/frevo.webp","sertanejo":"./previews/hd-thumbs/sertanejo.webp","sertanejo-contemporaneo":"./previews/hd-thumbs/sertanejo-contemporaneo.webp","sao-paulo":"./previews/hd-thumbs/sao-paulo.webp","rio-de-janeiro":"./previews/hd-thumbs/rio-de-janeiro.webp","parintins":"./previews/hd-thumbs/parintins.webp","forro":"./previews/hd-thumbs/forro.webp"}});
 function hasDrive(c){return /^[\w-]{10,}$/.test(c?.driveId||'');}
 function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\.\.?\//.test(c.url||'') || /^\//.test(c.url||'')}
+// The independently maintained Drive manifest is the source of truth for migrated chapters.
+function validateVersionManifest(manifest){
+  if(!manifest||manifest.schemaVersion!==1||!manifest.chapters||Array.isArray(manifest.chapters)||typeof manifest.chapters!=='object')throw Error('Histórico inválido');
+  const valid={};const used=new Set();const versionedFile=(file)=>{
+    if(!file||!Number.isSafeInteger(file.version)||file.version<1||!/^[-\w]{10,200}$/.test(file.driveId||'')||used.has(file.driveId))throw Error('Versão inválida');
+    used.add(file.driveId);return {version:file.version,driveId:file.driveId};
+  };
+  for(const [id,record] of Object.entries(manifest.chapters)){
+    if(!baselineChapters.some(c=>c.id===id)||!record||!Array.isArray(record.previous))throw Error('Capítulo de histórico inválido');
+    const previous=record.previous.map(versionedFile).sort((a,b)=>a.version-b.version);
+    if(new Set(previous.map(item=>item.version)).size!==previous.length)throw Error('Versões repetidas');
+    const current=record.current===null?null:versionedFile(record.current);
+    if(current&&previous.some(item=>item.version>=current.version))throw Error('Versão atual inválida');
+    valid[id]={current,previous};
+  }
+  return valid;
+}
+async function readVersionManifest(signal){
+  try{
+    const response=await fetch('./versions.json?ts='+Date.now(),{cache:'no-store',credentials:'omit',signal});
+    if(!response.ok)return null;
+    return validateVersionManifest(await response.json());
+  }catch(error){if(error.name==='AbortError')throw error;return null;}
+}
+function withVersions(entries){
+  return entries.map(entry=>{
+    const record=versionManifest[entry.id];
+    if(!record)return {...entry,currentVersion:playable(entry)?1:null,previousVersions:[]};
+    const next={...entry,url:'',currentVersion:record.current?.version??null,previousVersions:record.previous};
+    delete next.driveId;
+    if(record.current){next.driveId=record.current.driveId;}
+    else if(next.status==='Disponível'){next.status='Aguardando vídeo';delete next.statusSecundario;}
+    return next;
+  });
+}
+function renderVersions(chapter){
+  const links=$('version-links'),label=$('current-version');
+  links.replaceChildren();
+  for(const item of chapter.previousVersions||[]){
+    const a=document.createElement('a');a.textContent='Versão '+item.version;
+    a.href='https://drive.google.com/file/d/'+item.driveId+'/view';
+    a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+  }
+  label.textContent=playable(chapter)&&chapter.currentVersion?'Versão '+chapter.currentVersion:'';
+  $('version-row').hidden=!label.textContent&&!links.childElementCount;
+}
 function nextIndex(start,step){for(let i=start+step;i>=0&&i<chapters.length;i+=step)if(playable(chapters[i]))return i;return -1}
 function validateCatalog(catalog){
   if(!catalog||catalog.schemaVersion!==1||!Number.isSafeInteger(catalog.version)||catalog.version<0
@@ -169,8 +216,8 @@ function applyCatalog(catalog){
   const valid=validateCatalog(catalog);
   if(valid.version<catalogVersion)return false;
   const selectedId=chapters[current]?.id;
-  if(valid.version===catalogVersion&&JSON.stringify(valid.esquetes)===JSON.stringify(chapters))return true;
-  chapters=valid.esquetes;catalogVersion=valid.version;
+  if(valid.version===catalogVersion&&JSON.stringify(valid.esquetes)===JSON.stringify(catalogChapters))return true;
+  catalogChapters=valid.esquetes;chapters=withVersions(catalogChapters);catalogVersion=valid.version;
   let index=chapters.findIndex(chapter=>chapter.id===selectedId);
   if(index<0)index=chapters.findIndex(chapter=>chapter.id===new URLSearchParams(location.search).get('esquete'));
   if(index<0)index=chapters.findIndex(playable);
@@ -295,7 +342,8 @@ coverPreview.addEventListener('click',openCover);
 coverImage.addEventListener('error',openCover);
 function select(i,autoplay=false){
 if(i<0||i>=chapters.length)return;
-current=i;const c=chapters[i];$('title').textContent=c.titulo;
+current=i;const c=chapters[i];$('title').textContent=c.titulo;renderVersions(c);
+$('drive-link-row').hidden=!hasDrive(c);
 const {useDrive,source}=sourceFor(c);
 const cover=chapterCovers[c.id];
 const changed=activeChapterId!==c.id||(activeSource!==source&&activeSource!=='cover:'+source);
@@ -317,7 +365,7 @@ if(changed){
   }
 }
 if(!coverPreview.hidden)$('notice').textContent='';
-else $('notice').textContent=source?'':'Vídeo ainda não publicado para esta esquete.';
+else $('notice').textContent=source?'':(versionManifest[c.id]?'Aguardando vídeo na pasta Versão atual.':'Vídeo ainda não publicado para esta esquete.');
 if(autoplay&&coverPreview.hidden&&video.hasAttribute('src'))playNative(source);
 const u=new URL(location.href);u.searchParams.set('esquete',c.id||String(i+1));history.replaceState(null,'',u);
 render();
@@ -352,8 +400,12 @@ const data=await res.json();if(!Array.isArray(data.esquetes)||data.esquetes.leng
   ||new Set(data.esquetes.map(chapter=>chapter.id)).size!==25)throw Error('Playlist inválida');
 if(request!==playlistRequest)return;
 baselineChapters=data.esquetes.map(chapter=>({...chapter}));
+const latestVersions=await readVersionManifest(signal);
+if(request!==playlistRequest)return;
+if(latestVersions)versionManifest=latestVersions;
 const old=chapters[current]?.id;
-if(!chapters.length||catalogVersion<=0){chapters=baselineChapters.map(chapter=>({...chapter}));catalogVersion=0;}
+if(!catalogChapters.length||catalogVersion<=0){catalogChapters=baselineChapters.map(chapter=>({...chapter}));catalogVersion=0;}
+chapters=withVersions(catalogChapters);
 const requested=new URLSearchParams(location.search).get('esquete');
 let idx=chapters.findIndex(c=>c.id===(refresh?old:requested));
 if(idx<0)idx=chapters.findIndex(playable);if(idx<0)idx=0;
@@ -365,5 +417,19 @@ if(request!==playlistRequest)return;
 const updated=remote?applyCatalog(remote):false;
 if(refresh)$('notice').textContent=(updated?'Lista atualizada. ':'Lista carregada. ')+$('notice').textContent;
 }catch(e){if(e.name!=='AbortError'&&request===playlistRequest)$('notice').textContent='Não foi possível carregar a playlist: '+e.message}}
+// Recheck the published Drive mapping without disturbing the selected video.
+let manifestRequest=0;
+async function refreshVersions(){
+  if(!baselineChapters.length)return;
+  const request=++manifestRequest;
+  const latest=await readVersionManifest();
+  if(request!==manifestRequest||!latest||JSON.stringify(latest)===JSON.stringify(versionManifest))return;
+  versionManifest=latest;
+  chapters=withVersions(catalogChapters);
+  if(current>=0)select(current,false);
+}
+$('admin-reload').addEventListener('click',refreshVersions);
+window.addEventListener('focus',refreshVersions);
+setInterval(()=>{if(document.visibilityState==='visible')refreshVersions();},60000);
 load();
 </script></body></html>
