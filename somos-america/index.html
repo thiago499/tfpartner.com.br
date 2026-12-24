@@ -129,7 +129,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 'use strict';
 const $=id=>document.getElementById(id);
 let chapters=[],current=-1,activeSource='',activeChapterId='',commentCounts=null,playlistRequest=0,playlistController=null;
-let baselineChapters=[],catalogChapters=[],catalogVersion=-1,pendingCatalog=null,versionManifest={amazonia:{current:null,previous:[]}};
+let baselineChapters=[],catalogChapters=[],catalogVersion=-1,pendingCatalog=null,versionManifest={amazonia:{current:null,previous:[]},'cirio-de-nazare':{current:null,previous:[]}};
 let officialLedLinks=Object.create(null),ledLinksRequest=0;
 const catalogStatuses=new Set(['Disponível','Em produção','Em finalização','Aguardando vídeo','Aguardando materiais']);
 const catalogReviews=new Set(['','Aguardando ajustes','Aprovado','Não aprovado']);
@@ -145,8 +145,8 @@ function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\
 // The independently maintained Drive manifest is the source of truth for migrated chapters.
 function validateVersionManifest(manifest){
   if(!manifest||manifest.schemaVersion!==1||!manifest.chapters||Array.isArray(manifest.chapters)||typeof manifest.chapters!=='object')throw Error('Histórico inválido');
-  // Do not fall back to the superseded Amazonia video if the manifest is missing or incomplete.
-  const valid={amazonia:{current:null,previous:[]}};const used=new Set();const versionedFile=(file)=>{
+  // Do not fall back to archived videos for explicitly migrated chapters.
+  const valid={amazonia:{current:null,previous:[]},'cirio-de-nazare':{current:null,previous:[]}};const used=new Set();const versionedFile=(file)=>{
     if(!file||!Number.isSafeInteger(file.version)||file.version<1||!/^[-\w]{10,200}$/.test(file.driveId||'')||used.has(file.driveId))throw Error('Versão inválida');
     used.add(file.driveId);return {version:file.version,driveId:file.driveId};
   };

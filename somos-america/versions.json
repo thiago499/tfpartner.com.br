@@ -12,6 +12,18 @@
           "driveId": "1aa-23zCKYVRWtQau8CkoNI_3ul9UhNGI"
         }
       ]
+    },
+    "cirio-de-nazare": {
+      "current": {
+        "version": 2,
+        "driveId": "1i4YvQLgAeA65Lh0LMAbGZohWQpKVclw5"
+      },
+      "previous": [
+        {
+          "version": 1,
+          "driveId": "1z7Pqr99OwOH9uuv9I0wc0IRIhHAsaNdp"
+        }
+      ]
     }
   }
 }
