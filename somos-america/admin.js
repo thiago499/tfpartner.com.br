@@ -9,7 +9,7 @@
     chapter: get('admin-chapter'), reload: get('admin-reload'),
     message: get('admin-message'), form: get('admin-form'), fields: get('admin-fields'),
     status: get('admin-status'), review: get('admin-review'), reviewField: get('admin-review-field'),
-    drive: get('admin-drive-url'), newVideo: get('admin-new-video'),
+    drive: get('admin-drive-url'), driveHelp: get('admin-drive-help'), newVideo: get('admin-new-video'),
     currentVideo: get('admin-current-video'), conflict: get('admin-conflict'),
     conflictText: get('admin-conflict-text'), useCurrent: get('admin-use-current'),
     draftState: get('admin-draft-state'), save: get('admin-save')
@@ -23,6 +23,7 @@
     chapterId: panel.dataset.chapterId || '', chapterTitle: panel.dataset.chapterTitle || '',
     request: 0, controller: null
   };
+  const playback = new Map();
   const drafts = new Map();
   const attempts = new Map();
   const notices = new Map();
@@ -75,7 +76,9 @@
 
   function values(draft, chapter) {
     const link = driveLink(draft.driveUrl);
-    const newVideo = link.valid && !link.empty && link.id !== (chapter.driveId || '');
+    const official = playback.get(chapter.id);
+    const newVideo = link.valid && !link.empty && link.id !== (chapter.driveId || '')
+      && (!official?.managed || link.id === official.driveId);
     const status = newVideo ? 'Disponível' : draft.status;
     return { link, newVideo, status, review: status === 'Disponível' ? draft.review : '' };
   }
@@ -88,9 +91,13 @@
 
   function payloadFor(draft, chapter) {
     const value = values(draft, chapter);
+    const official = playback.get(chapter.id);
+    // Synchronize the administrative catalog only on an intentional Finalizado save.
+    const officialDriveUrl = official?.managed && value.status === 'Disponível'
+      && official.driveId && official.driveId !== chapter.driveId ? official.driveId : '';
     return {
       chapterId: chapter.id, status: value.status, statusSecundario: value.review,
-      driveUrl: draft.driveUrl.trim(), version: draft.version
+      driveUrl: draft.driveUrl.trim() || officialDriveUrl, version: draft.version
     };
   }
 
@@ -122,8 +129,14 @@
     ui.drive.disabled = busy;
     ui.newVideo.hidden = !value.newVideo;
     ui.drive.setAttribute('aria-invalid', String(draft.invalidLink));
-    ui.currentVideo.hidden = !chapter.driveId;
-    if (chapter.driveId) ui.currentVideo.href = 'https://drive.google.com/file/d/' + chapter.driveId + '/view';
+    const official = playback.get(chapter.id);
+    const currentDriveId = official?.managed ? official.driveId : chapter.driveId;
+    ui.driveHelp.textContent = official?.managed
+      ? 'O player é sincronizado com a pasta oficial. Use apenas o link da versão atual.'
+      : 'Deixe vazio para manter o vídeo atual.';
+    ui.currentVideo.hidden = !currentDriveId;
+    if (currentDriveId) ui.currentVideo.href = 'https://drive.google.com/file/d/' + currentDriveId + '/view';
+    else ui.currentVideo.removeAttribute('href');
     ui.conflict.hidden = !draft.conflict;
     ui.conflictText.textContent = 'Valores atuais: ' + statusLabel(chapter.status) + ' · '
       + (chapter.statusSecundario || 'Sem avaliação') + '. Seu rascunho foi mantido; confira antes de salvar.';
@@ -264,7 +277,9 @@
     draft.driveUrl = ui.drive.value;
     const link = driveLink(draft.driveUrl);
     if (event.target === ui.drive) {
-      if (link.valid && !link.empty && link.id !== (chapter.driveId || '') && link.id !== draft.candidateId) {
+      const official = playback.get(chapter.id);
+      if (link.valid && !link.empty && link.id !== (chapter.driveId || '') && link.id !== draft.candidateId
+        && (!official?.managed || link.id === official.driveId)) {
         draft.status = 'Disponível';
         draft.review = '';
       }
@@ -290,7 +305,13 @@
       notices.set(draftKey, { text: 'Informe um link válido do Google Drive ou deixe o campo vazio para manter o vídeo atual.', tone: 'error' });
       render(); ui.drive.focus(); return;
     }
-    if (value.status === 'Disponível' && !chapter.driveId && !chapter.url && value.link.empty) {
+    const official = playback.get(chapter.id);
+    if (official?.managed && !value.link.empty && value.link.id !== official.driveId) {
+      draft.invalidLink = true;
+      notices.set(draftKey, { text: 'Use somente o link da versão atual sincronizada pela pasta oficial.', tone: 'error' });
+      render(); ui.drive.focus(); return;
+    }
+    if (value.status === 'Disponível' && (official?.managed ? !official.driveId : !chapter.driveId && !chapter.url && value.link.empty)) {
       notices.set(draftKey, { text: 'Vincule um vídeo do Google Drive para marcar o capítulo como Finalizado.', tone: 'error' });
       render(); ui.drive.focus(); return;
     }
@@ -353,6 +374,8 @@
     if (!event.detail || typeof event.detail.chapterId !== 'string') return;
     state.chapterId = event.detail.chapterId;
     state.chapterTitle = event.detail.title || state.chapterId;
+    playback.set(state.chapterId, { managed: event.detail.managed === true,
+      driveId: /^[\w-]{10,200}$/.test(event.detail.playbackDriveId || '') ? event.detail.playbackDriveId : '' });
     render();
   });
   function onReturn() {

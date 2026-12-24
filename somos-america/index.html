@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="./comments.css?v=20261214-1">
 <script src="./comments.js?v=20261214-1" defer></script>
 <link rel="stylesheet" href="./admin.css?v=20261214-1">
-<script src="./admin.js?v=20261224-1" defer></script>
+<script src="./admin.js?v=20261224-2" defer></script>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f1f5f9;background:#0b1020;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}header{padding:22px max(20px,calc((100vw - 1150px)/2));border-bottom:1px solid #263248;display:flex;justify-content:space-between;align-items:center;gap:15px}
@@ -16,7 +16,7 @@ main{max-width:1190px;margin:30px auto;padding:0 20px;display:grid;grid-template
 .player,.playlist{background:#111a2c;border:1px solid #29354b;border-radius:15px;overflow:hidden}
 video,iframe{display:block;width:100%;aspect-ratio:16/9;background:#030712;border:0}[hidden]{display:none!important}.player{min-width:0}
 .cover-preview{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:0;background:#030712;padding:0;overflow:hidden;cursor:pointer}.cover-preview:hover{background:#030712}.cover-preview img{display:block;width:100%;height:100%;object-fit:cover}.cover-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:70px;height:70px;border-radius:50%;color:white;background:rgba(3,7,18,.72);border:1px solid rgba(255,255,255,.6);font-size:25px;box-shadow:0 6px 25px rgba(0,0,0,.32);transition:background .15s,transform .15s}.cover-play::before{content:"";display:block;width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:21px solid #fff;margin-left:4px}.cover-preview:hover .cover-play{background:rgba(3,7,18,.9);transform:translate(-50%,-50%) scale(1.07)}@media(max-width:480px){.cover-play{width:54px;height:54px;font-size:20px}}.info{padding:19px}.info p{margin:8px 0 15px;color:#acb9ce}
-.version-row{display:flex;align-items:baseline;margin:0 0 15px;font-size:12px;color:#fff}.version-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;min-width:0}.version-links a{font-size:12px}.current-version{white-space:nowrap;color:#fff;font-weight:400}.controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
+.version-row{display:flex;align-items:baseline;margin:0 0 15px;font-size:12px;color:#fff}.version-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;min-width:0}.version-links a{font-size:12px}.current-version{white-space:nowrap;font-weight:400}.controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #445472;background:#1d2a41;color:#f8fafc;padding:11px 14px;border-radius:9px;cursor:pointer;font:inherit}
 button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px solid #e0b975;outline-offset:3px}button:disabled{cursor:default;opacity:.55}button.primary{background:#e0b975;color:#16100a;border-color:#e0b975;font-weight:700}
 .playlist{grid-area:playlist;padding:16px;align-self:start}ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 #chapters li button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px}
@@ -128,7 +128,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 'use strict';
 const $=id=>document.getElementById(id);
 let chapters=[],current=-1,activeSource='',activeChapterId='',commentCounts=null,playlistRequest=0,playlistController=null;
-let baselineChapters=[],catalogChapters=[],catalogVersion=-1,pendingCatalog=null,versionManifest={};
+let baselineChapters=[],catalogChapters=[],catalogVersion=-1,pendingCatalog=null,versionManifest={amazonia:{current:null,previous:[]}};
 let officialLedLinks=Object.create(null),ledLinksRequest=0;
 const catalogStatuses=new Set(['Disponível','Em produção','Em finalização','Aguardando vídeo','Aguardando materiais']);
 const catalogReviews=new Set(['','Aguardando ajustes','Aprovado','Não aprovado']);
@@ -144,7 +144,8 @@ function playable(c){return hasDrive(c) || /^https:\/\//i.test(c.url||'') || /^\
 // The independently maintained Drive manifest is the source of truth for migrated chapters.
 function validateVersionManifest(manifest){
   if(!manifest||manifest.schemaVersion!==1||!manifest.chapters||Array.isArray(manifest.chapters)||typeof manifest.chapters!=='object')throw Error('Histórico inválido');
-  const valid={};const used=new Set();const versionedFile=(file)=>{
+  // Do not fall back to the superseded Amazonia video if the manifest is missing or incomplete.
+  const valid={amazonia:{current:null,previous:[]}};const used=new Set();const versionedFile=(file)=>{
     if(!file||!Number.isSafeInteger(file.version)||file.version<1||!/^[-\w]{10,200}$/.test(file.driveId||'')||used.has(file.driveId))throw Error('Versão inválida');
     used.add(file.driveId);return {version:file.version,driveId:file.driveId};
   };
@@ -185,9 +186,10 @@ function renderVersions(chapter){
     a.target='_blank';a.rel='noopener noreferrer';links.append(a);
   }
   if(playable(chapter)&&chapter.currentVersion){
-    const label=document.createElement('span');label.className='current-version';
-    label.textContent='Versão '+chapter.currentVersion+' (Atual)';
-    links.append(label);
+    const a=document.createElement('a');a.className='current-version';
+    a.textContent='Versão '+chapter.currentVersion+' (Atual)';
+    a.href=hasDrive(chapter)?'https://drive.google.com/file/d/'+chapter.driveId+'/view':chapter.url;
+    a.target='_blank';a.rel='noopener noreferrer';links.append(a);
   }
   const ledHref=officialLedLinks[chapter.id];
   if(ledHref){
@@ -409,7 +411,7 @@ render();
 const card=$('comments');
 card.dataset.chapterId=c.id;card.dataset.chapterTitle=c.titulo;
 const admin=$('chapter-admin');admin.dataset.chapterId=c.id;admin.dataset.chapterTitle=c.titulo;
-window.dispatchEvent(new CustomEvent('nimbus:chapter-selected',{detail:{chapterId:c.id,title:c.titulo}}));
+window.dispatchEvent(new CustomEvent('nimbus:chapter-selected',{detail:{chapterId:c.id,title:c.titulo,playbackDriveId:hasDrive(c)?c.driveId:'',managed:Boolean(versionManifest[c.id])}}));
 }
 video.addEventListener('ended',()=>{const i=nextIndex(current,1);if(i>=0)select(i,true);else $('notice').textContent='Fim da sequência disponível.'});
 video.addEventListener('error',()=>{
