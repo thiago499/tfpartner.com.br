@@ -27,7 +27,8 @@ button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px
 .status{display:inline-block;width:12px;height:12px;min-width:12px;flex:0 0 12px;border-radius:50%;background:#a9b8d0}
 .adjustments{display:block;margin-top:3px;font-size:12px;color:#86efac}
 .adjustments[data-review="Não aprovado"]{color:#fca5a5}
-.status[data-status="Finalizado"]{background:#86efac}
+.status[data-status="Finalizado"]{background:#facc15}
+.status[data-status="Finalizado"][data-review="Aprovado"]{background:#86efac}
 .status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{background:#fca5a5}
 .status[data-status="Em produção"],.status[data-status="Em finalização"]{background:#facc15}
 .comment-indicator{position:relative;display:inline-flex;width:14px;height:12px;flex:0 0 14px;align-items:center;justify-content:center;color:#fff;margin-left:1px;margin-right:5px}
@@ -330,7 +331,9 @@ left.className='chapter-copy';heading.className='chapter-heading';
 nm.className='name';nm.textContent=c.titulo;
 const status=c.status||(playable(c)?'Disponível':'Aguardando vídeo');
 const statusLabel=status==='Disponível'?'Finalizado':status;
-st.className='status';st.dataset.status=statusLabel;st.title=statusLabel;st.setAttribute('role','img');st.setAttribute('aria-label','Status: '+statusLabel);
+const statusReview=statusLabel==='Finalizado'?(c.statusSecundario||'Sem avaliação'):'';
+const statusDescription=statusReview?statusLabel+' · '+statusReview:statusLabel;
+st.className='status';st.dataset.status=statusLabel;st.dataset.review=statusReview;st.title=statusDescription;st.setAttribute('role','img');st.setAttribute('aria-label','Status: '+statusDescription);
 const indicator=document.createElement('span'),icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path'),counter=document.createElement('span');
 indicator.className='comment-indicator';indicator.dataset.chapterId=c.id;indicator.setAttribute('role','img');
 icon.setAttribute('viewBox','0 0 16 14');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
