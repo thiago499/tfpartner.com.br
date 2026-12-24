@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "chapters": {
     "amazonia": {
-      "current": null,
+      "current": {
+        "version": 2,
+        "driveId": "1qQG-4DJpglxzOa9QJDe2GXqxRPQVTL-h"
+      },
       "previous": [
         {
           "version": 1,
