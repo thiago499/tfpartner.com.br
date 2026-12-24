@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="./comments.css?v=20261214-1">
 <script src="./comments.js?v=20261214-1" defer></script>
 <link rel="stylesheet" href="./admin.css?v=20261214-1">
-<script src="./admin.js?v=20261214-1" defer></script>
+<script src="./admin.js?v=20261224-1" defer></script>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f1f5f9;background:#0b1020;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}header{padding:22px max(20px,calc((100vw - 1150px)/2));border-bottom:1px solid #263248;display:flex;justify-content:space-between;align-items:center;gap:15px}
@@ -27,7 +27,7 @@ button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px
 .status{display:inline-block;width:12px;height:12px;min-width:12px;flex:0 0 12px;border-radius:50%;background:#a9b8d0}
 .adjustments{display:block;margin-top:3px;font-size:12px;color:#86efac}
 .adjustments[data-review="Não aprovado"]{color:#fca5a5}
-.status[data-status="Disponível"]{background:#86efac}
+.status[data-status="Finalizado"]{background:#86efac}
 .status[data-status="Aguardando vídeo"],.status[data-status="Aguardando materiais"]{background:#fca5a5}
 .status[data-status="Em produção"],.status[data-status="Em finalização"]{background:#facc15}
 .comment-indicator{position:relative;display:inline-flex;width:14px;height:12px;flex:0 0 14px;align-items:center;justify-content:center;color:#fff;margin-left:1px;margin-right:5px}
@@ -65,7 +65,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
           <option value="Aguardando vídeo">Aguardando vídeo</option>
           <option value="Em produção">Em produção</option>
           <option value="Em finalização">Em finalização</option>
-          <option value="Disponível">Disponível</option>
+          <option value="Disponível">Finalizado</option>
         </select>
       </div>
       <div id="admin-review-field" class="admin-field" hidden>
@@ -82,7 +82,7 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
       <label for="admin-drive-url">Link do vídeo no Google Drive <span class="admin-optional">(opcional)</span></label>
       <input id="admin-drive-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/file/d/…/view" aria-describedby="admin-drive-help admin-new-video">
       <p id="admin-drive-help" class="admin-help">Deixe vazio para manter o vídeo atual.</p>
-      <p id="admin-new-video" class="admin-new-video" hidden>O novo vídeo será marcado como Disponível. Você pode escolher uma avaliação antes de salvar.</p>
+      <p id="admin-new-video" class="admin-new-video" hidden>O novo vídeo será marcado como Finalizado. Você pode escolher uma avaliação antes de salvar.</p>
       <a id="admin-current-video" class="admin-current-video" target="_blank" rel="noopener" hidden>Ver vídeo atual no Drive</a>
     </div>
     <div id="admin-conflict" class="admin-conflict" hidden>
@@ -327,7 +327,8 @@ b.type='button';b.className=current===i?'active':'';b.setAttribute('aria-current
 left.className='chapter-copy';heading.className='chapter-heading';
 nm.className='name';nm.textContent=c.titulo;
 const status=c.status||(playable(c)?'Disponível':'Aguardando vídeo');
-st.className='status';st.dataset.status=status;st.title=status;st.setAttribute('role','img');st.setAttribute('aria-label','Status: '+status);
+const statusLabel=status==='Disponível'?'Finalizado':status;
+st.className='status';st.dataset.status=statusLabel;st.title=statusLabel;st.setAttribute('role','img');st.setAttribute('aria-label','Status: '+statusLabel);
 const indicator=document.createElement('span'),icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path'),counter=document.createElement('span');
 indicator.className='comment-indicator';indicator.dataset.chapterId=c.id;indicator.setAttribute('role','img');
 icon.setAttribute('viewBox','0 0 16 14');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');

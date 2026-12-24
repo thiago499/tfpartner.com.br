@@ -15,6 +15,8 @@
     draftState: get('admin-draft-state'), save: get('admin-save')
   };
   const statuses = new Set(['Disponível', 'Em produção', 'Em finalização', 'Aguardando vídeo', 'Aguardando materiais']);
+  // Keep the persisted/API stage stable while displaying the new terminology.
+  const statusLabel = status => status === 'Disponível' ? 'Finalizado' : status;
   const reviews = new Set(['', 'Aguardando ajustes', 'Aprovado', 'Não aprovado']);
   const state = {
     user: null, catalog: null, verified: false, loading: false, saving: null,
@@ -123,7 +125,7 @@
     ui.currentVideo.hidden = !chapter.driveId;
     if (chapter.driveId) ui.currentVideo.href = 'https://drive.google.com/file/d/' + chapter.driveId + '/view';
     ui.conflict.hidden = !draft.conflict;
-    ui.conflictText.textContent = 'Valores atuais: ' + chapter.status + ' · '
+    ui.conflictText.textContent = 'Valores atuais: ' + statusLabel(chapter.status) + ' · '
       + (chapter.statusSecundario || 'Sem avaliação') + '. Seu rascunho foi mantido; confira antes de salvar.';
     ui.useCurrent.disabled = busy;
     ui.save.disabled = busy || draft.needsReload || !changed(draft, chapter);
@@ -289,7 +291,7 @@
       render(); ui.drive.focus(); return;
     }
     if (value.status === 'Disponível' && !chapter.driveId && !chapter.url && value.link.empty) {
-      notices.set(draftKey, { text: 'Vincule um vídeo do Google Drive para marcar o capítulo como Disponível.', tone: 'error' });
+      notices.set(draftKey, { text: 'Vincule um vídeo do Google Drive para marcar o capítulo como Finalizado.', tone: 'error' });
       render(); ui.drive.focus(); return;
     }
     if (!changed(draft, chapter)) return;
@@ -326,7 +328,8 @@
         reloadConflict = true;
       } else {
         notices.set(draftKey, {
-          text: error.status ? error.message : 'Não foi possível confirmar a gravação. Seu rascunho foi mantido; tente salvar novamente.',
+          text: error.code === 'VIDEO_REQUIRED' ? 'Vincule um vídeo antes de marcar o capítulo como Finalizado.'
+            : error.status ? error.message : 'Não foi possível confirmar a gravação. Seu rascunho foi mantido; tente salvar novamente.',
           tone: 'error'
         });
       }
