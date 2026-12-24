@@ -191,7 +191,17 @@ function renderVersions(chapter){
     const a=document.createElement('a');a.textContent='Versão Painel de LED';
     a.href=ledHref;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
   }
-  label.textContent=playable(chapter)&&chapter.currentVersion?'Versão '+chapter.currentVersion:'';
+  label.replaceChildren();
+  if(playable(chapter)&&chapter.currentVersion){
+    const currentFile=versionManifest[chapter.id]?.current;
+    if(currentFile&&currentFile.driveId===chapter.driveId){
+      const a=document.createElement('a');a.textContent='Versão '+currentFile.version;
+      a.href='https://drive.google.com/file/d/'+currentFile.driveId+'/view';
+      a.target='_blank';a.rel='noopener noreferrer';label.append(a);
+    }else{
+      label.textContent='Versão '+chapter.currentVersion;
+    }
+  }
   $('version-row').hidden=!label.textContent&&!links.childElementCount;
 }
 // LED links come only from the authenticated session endpoint, not the public playlist.
