@@ -35,12 +35,12 @@ button:hover{background:#304361}button:focus-visible,a:focus-visible{outline:2px
 .comment-indicator svg{display:block;width:14px;height:12px;overflow:visible}
 .comment-count{position:absolute;top:-6px;right:-6px;font-size:9px;font-weight:700;line-height:1;color:#f87171;background:transparent;pointer-events:none}
 .badge{flex:0 0 auto;font-size:11px;color:#c8d4e7;border:1px solid #50607a;border-radius:20px;padding:4px 8px}
-footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:12px}
+.production-notice{margin:6px 0 0;color:#a1afc4;font-size:12px;line-height:1.5}
 #notice{color:#f1ca8e}#notice:empty{display:none}a{color:#f1ca8e}
 @media(max-width:780px){main{grid-template-columns:1fr;grid-template-areas:"player" "playlist";margin:18px auto}header{padding:20px}}
 </style></head>
 <body>
-<header><div><small>TF PARTNER • NIMBUS PLAYER</small><h1>Somos América <span class="muted">| Rafain</span></h1></div><button id="share">Compartilhar</button></header>
+<header><div><small>TF PARTNER • NIMBUS PLAYER</small><h1>Somos América <span class="muted">| Rafain</span></h1><p class="production-notice">Uso interno da produção. Não publique nem compartilhe este link fora da equipe autorizada.</p></div></header>
 <main>
 <div class="player-column">
 <section class="player">
@@ -124,7 +124,6 @@ footer{max-width:1190px;padding:0 20px 30px;margin:auto;color:#94a3b8;font-size:
 </div>
 <aside class="playlist"><h2>Ir para o capítulo</h2><ol id="chapters"></ol><p class="muted" style="font-size:12px">Uma única tela de reprodução: selecione um capítulo para assistir aqui no mesmo player. Ao terminar, a reprodução continua automaticamente na próxima esquete disponível.</p></aside>
 </main>
-<footer>Uso interno da produção. Não publique nem compartilhe este link fora da equipe autorizada.</footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -433,7 +432,6 @@ video.addEventListener('error',()=>{
 });
 $('next').onclick=()=>select(nextIndex(current,1),true);
 $('prev').onclick=()=>select(nextIndex(current,-1),true);
-$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('notice').textContent='Link copiado.';}else $('notice').textContent='Copie o endereço desta página para compartilhar.'}catch(e){if(e.name!=='AbortError')$('notice').textContent='Copie o endereço desta página para compartilhar.';}};
 async function load(refresh=false){
 const request=++playlistRequest;playlistController?.abort();playlistController=new AbortController();
 const signal=playlistController.signal;
